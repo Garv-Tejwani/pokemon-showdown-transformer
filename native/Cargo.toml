@@ -1,0 +1,16 @@
+[package]
+name = "showdown-native"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+publish = false
+
+[lib]
+name = "_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "=0.29.0", features = ["extension-module"] }
+
+[build-dependencies]
+pyo3-build-config = "=0.29.0"

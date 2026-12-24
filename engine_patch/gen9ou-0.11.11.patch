@@ -1,0 +1,68 @@
+--- a/crates/pikapro/src/resolve/switching.rs
++++ b/crates/pikapro/src/resolve/switching.rs
+@@ -319,8 +319,15 @@
+     if battle.state.side(side).team[slot].skip_before_switch_out {
+         return;
+     }
+-    battle.active_move = None;
+-    each_update(battle);
++    // This build targets the local gen9ou reference, pokemon-showdown
++    // 0.11.11. Its runAction has already run Update once. A pending
++    // switch request runs only BeforeSwitchOut before setting the skip
++    // flag. An extra Update here consumes a shuffle on Speed ties.
++    // Normal hard switches still run their Update in switch_in.
++    if battle.format.id != "gen9ou" {
++        battle.active_move = None;
++        each_update(battle);
++    }
+     let mon = &mut battle.state.side_mut(side).team[slot];
+     mon.skip_before_switch_out = !(mon.hp > 0 && mon.switch_flag == SwitchFlag::None);
+ }
+--- a/crates/pikapro/src/resolve/abilities/switchin.rs
++++ b/crates/pikapro/src/resolve/abilities/switchin.rs
+@@ -161,14 +161,17 @@
+             // !this.effectState.fallen) return`).
+             const FALLEN: [&str; 6] = ["fallen0", "fallen1", "fallen2", "fallen3", "fallen4", "fallen5"];
+             let fallen = ability_state(battle, holder).fallen.min(5);
+-            if mon(battle, holder).being_called_back || fallen == 0 {
++            // pokemon-showdown 0.11.11 emits the silent end even on a
++            // switch-out. Before the first faint the count is undefined.
++            let pinned = battle.format.id == "gen9ou";
++            if !pinned && (mon(battle, holder).being_called_back || fallen == 0) {
+                 return None;
+             }
+             let target = actor(battle, holder);
+             battle.emit(BattleEvent::EffectStartEnd {
+                 actor: target,
+                 start: false,
+-                what: LineArg::Text(FALLEN[fallen as usize]),
++                what: LineArg::Text(if fallen == 0 { "fallenundefined" } else { FALLEN[fallen as usize] }),
+                 effect: None,
+                 cause: None,
+                 silent: true,
+--- a/crates/pikapro-py/src/game.rs
++++ b/crates/pikapro-py/src/game.rs
+@@ -42,6 +42,14 @@
+ /// Parses a team in Showdown's export format or packed format.
+ pub fn parse_team(text: &str, format: &Format) -> Result<TeamSheet, String> {
+     let sheet = import_sheet(text, format).map_err(|e| format!("team: {e}"))?;
++    // The gen9ou bridge plays the validator's normalized sets, including
++    // move-forced formes such as Keldeo-Resolute. Preserve the original
++    // structural-only import path for unvalidated sandbox fixtures.
++    if format.id == "gen9ou"
++        && let Ok(played) = crate::teams::validated(&sheet, format)
++    {
++        return Ok(played);
++    }
+     sheet.team.validate(format).map_err(|e| format!("team: {e}"))?;
+     Ok(sheet)
+ }
+--- a/python/pikapro/__init__.py
++++ b/python/pikapro/__init__.py
+@@ -205,3 +205,6 @@
+         if asked.any():
+             actions[..., 0][asked] = sample_uniform(preview[asked], rng)
+     return actions
++
++# Applied by the local reproducible benchmark build.
++GEN9OU_REFERENCE = "pokemon-showdown@0.11.11"

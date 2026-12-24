@@ -1,0 +1,59 @@
+Dondozo @ Leftovers
+Ability: Unaware
+Tera Type: Grass
+EVs: 252 HP / 252 Def / 4 SpD
+Impish Nature
+- Wave Crash
+- Curse
+- Rest
+- Sleep Talk
+
+Blissey @ Heavy-Duty Boots
+Ability: Natural Cure
+Tera Type: Dark
+EVs: 252 HP / 252 Def / 4 SpD
+Bold Nature
+- Seismic Toss
+- Soft-Boiled
+- Calm Mind
+- Thunder Wave
+
+Toxapex @ Black Sludge
+Ability: Regenerator
+Tera Type: Steel
+EVs: 252 HP / 252 Def / 4 SpD
+Bold Nature
+- Toxic
+- Recover
+- Haze
+- Surf
+
+Gliscor @ Toxic Orb
+Ability: Poison Heal
+Tera Type: Water
+EVs: 244 HP / 8 Def / 252 SpD
+Careful Nature
+- Earthquake
+- Protect
+- Spikes
+- Toxic
+
+Clodsire @ Leftovers
+Ability: Water Absorb
+Tera Type: Poison
+EVs: 252 HP / 4 Def / 252 SpD
+Careful Nature
+- Earthquake
+- Recover
+- Toxic
+- Stealth Rock
+
+Corviknight @ Leftovers
+Ability: Pressure
+Tera Type: Dragon
+EVs: 252 HP / 168 Def / 88 SpD
+Impish Nature
+- Body Press
+- Iron Defense
+- Roost
+- Defog
